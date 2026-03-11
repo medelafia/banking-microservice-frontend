@@ -1,0 +1,104 @@
+<div class="w-full">
+    <p-toast />
+    <div class="flex items-start justify-between">
+        <div class="mb-8">
+            <h1 class="text-xl">User Management</h1>
+            <div class="text-sm text-gray-600">manage all users</div>
+        </div>
+
+        <p-button label="Add user" styleClass="!bg-linear-to-bl !from-violet-500 !to-fuchsia-500 !px-8" size="small" icon="pi pi-plus" (onClick)="showAddUserDialog()"/>
+    </div>
+    <div class="border border-gray-200 rounded">
+        <p-table [value]="users" [paginator]="true" [rows]="5" [tableStyle]="{ 'min-width': '50rem' }" [rowsPerPageOptions]="[5, 10, 20]" [loading]="loading()" size="small">
+            <ng-template #header>
+                <tr>
+                    <th>User ID</th>
+                    <th>First Name</th>
+                    <th>Last Name</th>
+                    <th>Phone Number</th>
+                    <th>Email</th>
+                    <th>Actions</th>
+                </tr>
+            </ng-template>
+            @if(users.length > 0) {
+                <ng-template #body let-user>
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.firstName }}</td>
+                        <td>{{ user.lastName }}</td>
+                        <td>{{ user.phoneNumber }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>
+                            <p-button icon="pi pi-trash" severity="danger" size="small" variant="text" (onClick)="deleteUserById(user.id)"/>
+                            <p-button icon="pi pi-pencil" severity="info" size="small" variant="text" (onClick)="showEditUserDialog(user)"/>
+                        </td>
+                    </tr>
+                </ng-template>
+            }@else {
+                <ng-template #body>
+                    <tr>
+                        <td colspan="6">No user Found</td>
+                    </tr>
+                </ng-template>
+            }
+
+        </p-table>
+    </div>
+
+     <p-dialog [(visible)]="addDialogVisible" [style]="{ width: '40rem' }" [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }" >
+        <form class=" px-8" [formGroup]="userFormGroup"> 
+            <h1 class="text-4xl mb-8">Add User</h1>
+            <div class="flex items-center justify-between w-full my-4">
+                <div class="flex flex-col gap-2 w-full me-2">
+                    <input pInputText id="firstName" placeholder="First Name" aria-describedby="firstName-help" formControlName="firstName" fluid/>
+                    <small id="firstName-help">Enter your username to reset your password.</small>
+                </div>
+                <div class="flex flex-col gap-2 w-full ms-2">
+                    <input pInputText id="lastName" placeholder="Last Name" aria-describedby="lastName-help" formControlName="lastName" />
+                    <small id="lastName-help">Enter your username to reset your password.</small>
+                </div>
+            </div>
+            <div class="flex flex-col gap-2 w-full my-4">
+                <input pInputText id="email" placeholder="Email" aria-describedby="email-help" formControlName="email" />
+                <small id="email-help">Enter your username to reset your password.</small>
+            </div>
+            <div class="flex flex-col gap-2 w-full my-4">
+                <input pInputText id="phoneNumber" placeholder="Phone Number" aria-describedby="phoneNumber-help" formControlName="phoneNumber" />
+                <small id="phoneNumber-help">Enter your username to reset your password.</small>
+            </div>
+
+            <p-button label="Save User" styleClass="bg-lime-600 w-full mt-8 mb-4" size="small" icon="pi pi-save" [loading]="saveLoading" (onClick)="saveUser()"/>
+ 
+        </form>
+    </p-dialog>
+    @if(userToEdit != undefined) {
+    <p-dialog [(visible)]="editDialogVisible" [style]="{ width: '40rem' }" [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }">
+        <div class=" px-8"> 
+            <h1 class="text-4xl mb-8">Update User</h1>
+            <div class="flex items-center justify-between w-full my-4">
+                <div class="flex flex-col gap-2 w-full me-2">
+                    <input pInputText id="firstName" placeholder="First Name" aria-describedby="firstName-help" [(ngModel)]="userToEdit.firstName" fluid/>
+                    <small id="firstName-help">Enter your username to reset your password.</small>
+                </div>
+                <div class="flex flex-col gap-2 w-full ms-2">
+                    <input pInputText id="lastName" placeholder="Last Name" aria-describedby="lastName-help" [(ngModel)]="userToEdit.lastName" />
+                    <small id="lastName-help">Enter your username to reset your password.</small>
+                </div>
+            </div>
+            <div class="flex flex-col gap-2 w-full my-4">
+                <input pInputText id="email" placeholder="Email" aria-describedby="email-help" [(ngModel)]="userToEdit.email" />
+                <small id="email-help">Enter your username to reset your password.</small>
+            </div>
+            <div class="flex flex-col gap-2 w-full my-4">
+                <input pInputText id="phoneNumber" placeholder="Phone Number" aria-describedby="phoneNumber-help" [(ngModel)]="userToEdit.phoneNumber" />
+                <small id="phoneNumber-help">Enter your username to reset your password.</small>
+            </div>
+
+
+            <p-button [loading]="editLoading" label="Save User" styleClass="bg-lime-600 w-full mt-8 mb-4" size="small" icon="pi pi-save" (onClick)="editUser()"/>
+
+        </div>
+    </p-dialog>
+    }
+
+</div>

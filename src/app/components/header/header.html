@@ -1,0 +1,17 @@
+<div class="flex flex-col justify-between items-start py-6 border-r border-gray-300 h-screen px-8">
+    <div class="flex flex-col justify-between items-start w-full">
+        <div class="text-2xl text-bold flex items-center text-fuchsia-500 ">
+            <lucide-icon name="landmark" [img]="Landmark"></lucide-icon>
+            <span class="ms-2">Banking</span>
+        </div>
+               
+        <div class="flex flex-col mt-16 w-full" >
+            <p-button [routerLink]="['/']" label="Home" size="small" icon="pi pi-home" styleClass="my-1 w-full" [variant]="currentRoute == '/' ? undefined :'text'" severity="secondary"/>
+            <p-button [routerLink]="['/accounts']" label="Accounts" size="small" icon="pi pi-wallet" [variant]="currentRoute == '/accounts' ? undefined :'text'" severity="secondary" styleClass="my-1 w-full"/>
+            <p-button [routerLink]="['/users']" label="Users" size="small" icon="pi pi-users" [variant]="currentRoute == '/users' ? undefined :'text'" severity="secondary" styleClass="my-1 w-full" />
+            <p-button [routerLink]="['/transactions']" label="Transactions" size="small" icon="pi pi-send" [variant]="currentRoute == '/transactions' ? undefined :'text'" severity="secondary" styleClass="my-1 w-full" />
+        </div>
+    </div>
+
+    <p-button size="small"  [routerLink]="['/login']" label="Logout" icon="pi pi-sign-out" styleClass="!bg-linear-to-bl !from-violet-500 !to-fuchsia-500 !px-8"/>
+</div>

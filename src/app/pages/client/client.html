@@ -1,0 +1,105 @@
+<div class="py-8 h-screen bg-fuchsia-50">
+    <div class="bg-white border border-fuchsia-100 mx-16 py-4 px-12 rounded-xl flex items-center justify-between">  
+        <div class="flex items-center ">
+            <p-avatar image="https://primefaces.org/cdn/primeng/images/demo/avatar/asiyajavayant.png" class="mr-2" size="large" shape="circle" />
+            <div>
+                <h1 class="text-xl text-bold text-fuchsia-900">{{user?.firstName}} {{user?.lastName}}</h1>
+                <p>ID : {{userId}}</p>
+            </div>
+        </div>
+        <p-button size="small" variant="text" icon="pi pi-sign-out" label="Logout" (onClick)="logout()"/>
+    </div>
+    <div class="flex pt-12 mx-16 items-start">
+        <div class="flex flex-col items-start justify-start">
+            <div class="bg-blue-700 p-8 rounded-xl w-120">
+                <div class="flex items-center justify-between">
+                    <h1 class="text-white text-xl">Balance</h1>
+                    <p-button label="Change Account" size="small" icon="pi pi-sync" [rounded]="true" (click)="op.toggle($event)" [disabled]="userAccounts!.length == 1"/> 
+                </div>
+                <p class="text-white text-2xl my-2">{{activeAccount?.balance}} {{activeAccount?.currency}}</p>
+                <div class="text-white flex items-center justify-between mt-4">
+                    <p>****-****-****-{{activeAccount?.accountId?.substring(activeAccount?.accountId!.lastIndexOf("-") + 1 , activeAccount?.accountId?.length)}}</p>
+                    <p class="text-blue-900 bg-white py-1 px-2 rounded">{{activeAccount?.accountType}}</p>
+                </div>
+            </div>  
+            <div class="mt-4 bg-white w-full p-4 rounded-xl border border-fuchsia-100">
+                <h1 class="text-2xl text-fuchsia-900">Operations</h1>
+                <div class="flex mt-4">
+                    <p-button [rounded]="true" label="Transfer" styleClass="me-2 !bg-fuchsia-50 !border-fuchsia !text-fuchsia-900" icon="pi pi-send" severity="secondary" />
+                    <p-button [rounded]="true" label="Withdraw" styleClass="mx-2 !bg-fuchsia-50 !border-fuchsia !text-fuchsia-900" icon="pi pi-file-import" severity="secondary"/>
+                    <p-button [rounded]="true" label="Deposit" styleClass="mx-2 !bg-fuchsia-50 !border-fuchsia !text-fuchsia-900" icon="pi pi-upload" severity="secondary" (onClick)="showDepositDialog()"/>
+                </div>
+            </div>
+        </div>
+        <div class="ms-8 rounded-xl w-full">
+            <div class="flex justify-between">
+                <h1 class="text-2xl text-bold text-fuchsia-900">Recents transactions</h1>    
+                <p-button  label="see all" icon="pi pi-refresh" severity="secondary" variant="text" styleClass="!text-fuchsia-900"/>
+            </div>
+
+           <div class="py-2 w-full">
+            @if(recentTransactions.length > 0 ) { 
+                @for(transaction of recentTransactions; track transaction.id) {
+                    <div class="bg-white py-4 px-8 flex justify-between w-full rounded-xl my-2 items-center border border-fuchsia-100"> 
+                        <div class="flex items-center">
+                            <div class="bg-green-500 p-2 w-min h-min rounded-xl me-4 text-white">
+                                <lucide-icon name="move-up-right" [img]="MoveUpRight"></lucide-icon>
+                            </div>
+                            <div>
+                                <h1 class="text-bold text-xl uppercase">{{transaction.to}}</h1>
+                                <p>{{transaction.date}}</p>
+                            </div>
+                            
+                        </div>
+                        <p class="text-xl">
+                            ${{transaction.amount}},00
+                        </p>
+
+                    </div>
+                }
+            } @else {
+                <div class="my-6 text-center text-fuchsia-900 text-2xl text-bold">
+                    No Transactions Found
+                </div>
+            }
+           </div>
+        </div>
+    </div>
+    
+    
+</div>
+
+<p-popover #op>
+    <div class="flex flex-col gap-4 w-[25rem] p-2">
+        <h1 class="text-bold text-xl text-fuchsia-900">Available accounts</h1>
+        @for(account of userAccounts; track account.accountId) {
+            <div class="flex items-center justify-between bg-fuchsia-50 p-4 rounded-xl border border-fuchsia-100">
+                <div >
+                    <h1>****-****-****-{{account.accountId?.substring(account.accountId!.lastIndexOf("-") + 1 , account.accountId?.length)}}</h1>
+                    <p>Balance: {{account.balance}} {{account.currency}} </p>
+                </div>
+                <p-button icon="pi pi-sync" size="small" variant="text" (onClick)="switchAccount(account!.accountId!)" [disabled]="activeAccount?.accountId == account!.accountId"/>
+            </div>
+        }
+    </div>
+</p-popover>
+
+
+
+<p-dialog [(visible)]="depositDialogVisible" [style]="{ width: '30rem' }" [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }" >
+    <form class=" p-4"> 
+        <h1 class="text-4xl mb-8">Deposit</h1>
+        <div class="flex flex-col gap-2 w-full my-2">
+            <input pInputText id="balance" placeholder="Balance" aria-describedby="balance-help" formControlName="balance" fluid/>
+            <small id="balance-help">Enter your username to reset your password.</small>
+        </div>
+        <div class="flex flex-col gap-2 w-full my-2">
+            <input pInputText id="currency" placeholder="Currency" aria-describedby="currency-help" formControlName="currency" />
+            <small id="currency-help">Enter your username to reset your password.</small>
+        </div>
+        
+        
+        <p-button label="Deposit Now" styleClass="bg-lime-600 w-full mt-8 mb-4" size="small" icon="pi pi-save"/>
+
+    </form>
+</p-dialog>

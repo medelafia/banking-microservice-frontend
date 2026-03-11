@@ -1,0 +1,120 @@
+<div class="w-full">
+    <p-toast />
+    <div class="flex items-start justify-between">
+        <div class="mb-8">
+            <h1 class="text-xl">Account Management</h1>
+            <div class="text-sm text-gray-600">manage all accounts</div>
+        </div>
+
+        <p-button label="Add account" styleClass="!bg-linear-to-bl !from-violet-500 !to-fuchsia-500 !px-8" size="small" icon="pi pi-plus"  (onClick)="showAddAccountDialog()" />
+    </div>
+    
+
+    <div class="card border border-gray-200 rounded">
+        <p-table [value]="accounts" [paginator]="true" [rows]="5" [tableStyle]="{ 'min-width': '50rem' }" [rowsPerPageOptions]="[5, 10, 20]" [loading]="loadingGetAccounts()" size="small">
+            <ng-template #header>
+                <tr> 
+                    <th>Account ID</th>
+                    <th>Balance</th>
+                    <th>Account Type</th>
+                    <th>currency</th>
+                    <th>Created At</th>
+                    <th>Status</th>
+                    <th>User</th>
+                    <th>Actions</th>
+                </tr>
+            </ng-template>
+            <ng-template #body let-account>
+                <tr>
+                    <td>{{ account.accountId }}</td>
+                    <td>{{ account.balance }}</td>
+                    <td>            
+                        @if(account.accountType == "SAVING_ACCOUNT") {
+                            <p-tag severity="info" [value]="account.accountType" />
+                        }@else if(account.accountType == "CURRENT_ACCOUNT") {
+                            <p-tag severity="success" [value]="account.accountType" />
+                        }@else if(account.accountType == "CHECKING_ACCOUNT") {
+                            <p-tag severity="danger" [value]="account.accountType" />
+                        }@else if(account.accountType == "FIXED_ACCOUNT") {
+                            <p-tag severity="warn" [value]="account.accountType" />
+                        }
+                        
+                    </td>
+                    <td class="uppercase">{{ account.currency }}</td>
+                    <td>{{ account.createdAt }}</td>
+                    <td>
+                        @if(account.status == "ACTIVE") {
+                            <p-tag severity="success" [value]="account.status" />
+                        }@else {
+                            <p-tag severity="danger" [value]="account.status" />
+                        }
+                    </td>
+                    <td>{{ account.user.firstName }} {{ account.user.lastName }}</td>
+                    <td>
+                        <p-button icon="pi pi-trash" severity="danger" size="small" variant="text" (onClick)="deleteAccount(account.id)"/>
+                        <p-button icon="pi pi-pencil" severity="info" size="small" variant="text" (onClick)="showEditAccountDialog(account)"/>
+                    </td>
+                </tr>
+            </ng-template>
+        </p-table>
+    </div>
+     <p-dialog [(visible)]="addDialogVisible" [style]="{ width: '40rem' }" [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }" >
+        <form class=" px-8" [formGroup]="addAccountFormGroup"> 
+            <h1 class="text-4xl mb-8">Add Account</h1>
+            <div class="flex items-center justify-between w-full my-4">
+                <div class="flex flex-col gap-2 w-full me-2">
+                    <p-inputnumber id="balance" placeholder="Balance" aria-describedby="balance-help" formControlName="balance" fluid/>
+                    <small id="balance-help">Enter your username to reset your password.</small>
+                </div>
+                <div class="flex flex-col gap-2 w-full ms-2">
+                    <input pInputText id="currency" placeholder="Currency" aria-describedby="currency-help" formControlName="currency" />
+                    <small id="currency-help">Enter your username to reset your password.</small>
+                </div>
+            </div>
+            <div class="flex flex-col gap-2 w-full me-2 my-4">
+                <p-select [options]="accountTypes" optionLabel="name" placeholder="Select a account type" class="w-full" formControlName="accountType"/>
+                <small id="phoneNumber-help">Enter your username to reset your password.</small>
+            </div>
+            <div class="flex flex-col gap-2 w-full me-2 my-4">
+                <p-select [options]="accountStatus" optionLabel="name" placeholder="Select a account type" class="w-full" formControlName="status"/>
+                <small id="phoneNumber-help">Enter your username to reset your password.</small>
+            </div>
+            <div class="flex flex-col gap-2 w-full me-2 my-4">
+                <p-select [options]="usersToRender" optionLabel="name" placeholder="Select user" class="w-full" formControlName="user"/>
+                <small id="phoneNumber-help">Enter your username to reset your password.</small>
+            </div>
+
+            <p-button [loading]="loadingSaveAccount" label="Save Account" styleClass="bg-lime-600 w-full mt-8 mb-4" size="small" icon="pi pi-save" (onClick)="saveAccount()" />
+
+        </form>
+    </p-dialog>
+    @if(accountToEdit != undefined) {
+    <p-dialog [(visible)]="editDialogVisible" [style]="{ width: '40rem' }" [breakpoints]="{ '1199px': '75vw', '575px': '90vw' }">
+        <div class=" px-8"> 
+            <h1 class="text-4xl mb-8">Edit Account</h1>
+            <div class="flex items-center justify-between w-full my-4">
+                <div class="flex flex-col gap-2 w-full me-2">
+                    <p-inputnumber id="balance" placeholder="Balance" aria-describedby="balance-help" [(ngModel)]="accountToEdit!.balance" fluid/>
+                    <small id="balance-help">Enter your username to reset your password.</small>
+                </div>
+                <div class="flex flex-col gap-2 w-full ms-2">
+                    <input pInputText id="currency" placeholder="Currency" aria-describedby="currency-help" [(ngModel)]="accountToEdit!.currency" />
+                    <small id="currency-help">Enter your username to reset your password.</small>
+                </div>
+            </div>
+            <div class="flex flex-col gap-2 w-full me-2 my-4">
+                <p-select [options]="accountTypes" [(ngModel)]="selectedAccountType" optionLabel="name" placeholder="Select a account type" class="w-full" />
+                <small id="phoneNumber-help">Enter your username to reset your password.</small>
+            </div>
+            <div class="flex flex-col gap-2 w-full me-2 my-4">
+                <p-select [options]="accountStatus" [(ngModel)]="selectedAccountStatus" optionLabel="name" placeholder="Select a account type" class="w-full" />
+                <small id="phoneNumber-help">Enter your username to reset your password.</small>
+            </div>
+
+
+            <p-button label="Update Account" styleClass="bg-lime-600 w-full mt-8 mb-4" size="small" icon="pi pi-save"/>
+
+        </div>
+    </p-dialog>
+}
+</div>
